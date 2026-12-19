@@ -2140,6 +2140,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MapGenerator
   mapJsonFiles:
   - {fileID: 4900000, guid: 08580a6727680494eb6ec98590d55bd9, type: 3}
+  - {fileID: 4900000, guid: c6653c071c4e9e540b06a71eed090e08, type: 3}
+  - {fileID: 4900000, guid: 7b435ad1320c00a47a4ef762ba1a2698, type: 3}
+  - {fileID: 4900000, guid: d520dd9a8693a994eb2b85a97ecba0bd, type: 3}
+  - {fileID: 4900000, guid: 5d69d57deeb30b543a07025651e4a2b1, type: 3}
+  - {fileID: 4900000, guid: 867bd6d8c285bd94c9914c1454a3aee4, type: 3}
   dicePrefab: {fileID: 8709941277816944497, guid: c614a334a1087854b8d7c66f200ed019, type: 3}
   stageRoot: {fileID: 1903578376}
   arrowUI: {fileID: 347038816654362126}
