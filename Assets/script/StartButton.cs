@@ -6,7 +6,10 @@ public class StartButton : MonoBehaviour
 {
     public Image glowImage;
     public float speed = 1.5f;
+    public AudioSource audioSource; // 音を鳴らすスピーカー
+    public AudioClip clickSE;       // 押したときの効果音
 
+    private bool isPressed = false;
     private Button AButton;
 
     private void Start()
@@ -29,10 +32,30 @@ public class StartButton : MonoBehaviour
 
         if (Gamepad.current != null)
         {
-            if(Gamepad.current.buttonSouth.wasPressedThisFrame)
+            if (Gamepad.current.buttonSouth.wasPressedThisFrame)
             {
                 AButton.onClick.Invoke();
             }
         }
+    }
+    // SEを鳴らす関数
+   
+    public void PlayClickSE()
+    {
+        if (isPressed) return; 
+        isPressed = true;
+
+       
+        if (AButton != null)
+        {
+            AButton.interactable = false;
+        }
+
+        if (audioSource != null && clickSE != null)
+        {
+            audioSource.PlayOneShot(clickSE);
+        }
+
+        enabled = false;
     }
 }

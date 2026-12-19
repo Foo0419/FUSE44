@@ -11,6 +11,11 @@ public class saikoromove : MonoBehaviour
 
         if (arrowUI == null)
             arrowUI = FindAnyObjectByType<NewMonoBehaviourScript>();
+
+        if (audioSource == null)
+        {
+            audioSource = GetComponent<AudioSource>();
+        }
     }
 
     // Update is called once per frame
@@ -30,6 +35,20 @@ public class saikoromove : MonoBehaviour
     public NewMonoBehaviourScript arrowUI; // 矢印のCanvasを入れる枠
 
     public DiceBoardManager boardManager;
+
+
+    public AudioSource audioSource; // サイコロ（または共通のSEオブジェクト）のAudioSource
+    public AudioClip rollSE;        // サイコロを転がす音
+
+
+    // 転がる音を鳴らす関数
+    private void PlayRollSE()
+    {
+        if (audioSource != null && rollSE != null)
+        {
+            audioSource.PlayOneShot(rollSE);
+        }
+    }
     bool CanMove(Vector3 dir)
     {
         Vector3 nextPos = transform.position + dir * moveDistance;
@@ -151,6 +170,7 @@ public class saikoromove : MonoBehaviour
     public void MoveLeft()
     {
         if (!CanMove(Vector3.left)) return;
+        PlayRollSE();
         transform.position += Vector3.left * moveDistance;
         transform.Rotate(0, 0, 90, Space.World);   // ★ -90 → 90
         SnapRotationTo90();
@@ -162,6 +182,7 @@ public class saikoromove : MonoBehaviour
     public void Moveright()
     {
         if (!CanMove(Vector3.right)) return;
+        PlayRollSE();
         transform.position += Vector3.right * moveDistance;
         transform.Rotate(0, 0, -90, Space.World);  // ★ 90 → -90
         SnapRotationTo90();
@@ -173,6 +194,7 @@ public class saikoromove : MonoBehaviour
     public void Moveforward()
     {
         if (!CanMove(Vector3.forward)) return;
+        PlayRollSE();
         transform.position += Vector3.forward * moveDistance;
         transform.Rotate(90, 0, 0, Space.World);
         SnapRotationTo90();
@@ -184,6 +206,7 @@ public class saikoromove : MonoBehaviour
     public void Moveback()
     {
         if (!CanMove(Vector3.back)) return;
+        PlayRollSE();
         transform.position += Vector3.back * moveDistance;
         transform.Rotate(-90, 0, 0, Space.World);
         SnapRotationTo90();

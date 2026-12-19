@@ -4,8 +4,9 @@ using UnityEngine;
 public class DiceBoardManager : MonoBehaviour
 {
     public float cellSize = 5.0f;
-    // ① FindObjectsByType の直後に追加
-   
+    public AudioSource audioSource; // GameManagerに付けたAudioSource
+    public AudioClip clearSE;       // 7で消えるときの音
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -75,6 +76,10 @@ public class DiceBoardManager : MonoBehaviour
                 if (sum == 7)
                 {
                     Debug.Log("ぴったり7！消去します！");
+                    if (audioSource != null && clearSE != null)
+                    {
+                        audioSource.PlayOneShot(clearSE);
+                    }
                     foreach (var d in group)
                     {
                         Destroy(d.gameObject);

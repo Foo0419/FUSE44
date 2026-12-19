@@ -4,20 +4,19 @@ using UnityEngine.SceneManagement;
 
 public class StartScene : MonoBehaviour
 {
-     public void ClickStartButton()
-     {
-         SceneManager.LoadScene("Stage_00");
-     }
+    private bool isStarting = false;
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    public void ClickStartButton()
     {
-        
+        if (isStarting) return; 
+        isStarting = true;
+
+     
+        Invoke(nameof(LoadStage), 1.0f);
     }
 
-    // Update is called once per frame
-    void Update()
+    private void LoadStage()
     {
-        
+        SceneManager.LoadScene("Stage_00");
     }
 }
