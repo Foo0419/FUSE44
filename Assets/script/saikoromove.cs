@@ -6,7 +6,11 @@ public class saikoromove : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
+        if (boardManager == null)
+            boardManager = FindAnyObjectByType<DiceBoardManager>();
 
+        if (arrowUI == null)
+            arrowUI = FindAnyObjectByType<NewMonoBehaviourScript>();
     }
 
     // Update is called once per frame
@@ -28,37 +32,50 @@ public class saikoromove : MonoBehaviour
     public DiceBoardManager boardManager;
     bool CanMove(Vector3 dir)
     {
-        if (stageRoot == null) return true;
-
-        // Fields の子オブジェクト（全25マス）の座標から、端っこの中心座標を取得する
-        if (stageRoot.childCount == 0) return true;
-
-        Vector3 firstPos = stageRoot.GetChild(0).position;
-        float minX = firstPos.x;
-        float maxX = firstPos.x;
-        float minZ = firstPos.z;
-        float maxZ = firstPos.z;
-
-        for (int i = 1; i < stageRoot.childCount; i++)
-        {
-            Vector3 p = stageRoot.GetChild(i).position;
-            if (p.x < minX) minX = p.x;
-            if (p.x > maxX) maxX = p.x;
-            if (p.z < minZ) minZ = p.z;
-            if (p.z > maxZ) maxZ = p.z;
-        }
-
-        // 移動先の中心座標を計算
         Vector3 nextPos = transform.position + dir * moveDistance;
 
-        // 小数点の誤差対策として 0.5f だけ余裕を持たせて判定
-        if (nextPos.x < minX - 0.5f || nextPos.x > maxX + 0.5f) return false;
-        if (nextPos.z < minZ - 0.5f || nextPos.z > maxZ + 0.5f) return false;
+        // ① ステージの範囲内チェック（今まで通り）
+        if (stageRoot != null && stageRoot.childCount > 0)
+        {
+            Vector3 firstPos = stageRoot.GetChild(0).position;
+            float minX = firstPos.x;
+            float maxX = firstPos.x;
+            float minZ = firstPos.z;
+            float maxZ = firstPos.z;
+
+            for (int i = 1; i < stageRoot.childCount; i++)
+            {
+                Vector3 p = stageRoot.GetChild(i).position;
+                if (p.x < minX) minX = p.x;
+                if (p.x > maxX) maxX = p.x;
+                if (p.z < minZ) minZ = p.z;
+                if (p.z > maxZ) maxZ = p.z;
+            }
+
+            if (nextPos.x < minX - 0.5f || nextPos.x > maxX + 0.5f) return false;
+            if (nextPos.z < minZ - 0.5f || nextPos.z > maxZ + 0.5f) return false;
+        }
+
+        // ② ★追加：移動先に別のサイコロがいないかチェック（当たり判定）
+        saikoromove[] allDice = FindObjectsByType<saikoromove>(FindObjectsSortMode.None);
+        foreach (var other in allDice)
+        {
+            if (other == this) continue; // 自分自身はスキップ
+
+            float dx = Mathf.Abs(nextPos.x - other.transform.position.x);
+            float dz = Mathf.Abs(nextPos.z - other.transform.position.z);
+
+            // XとZの両方が 0.5f 未満なら「同じマスに別のサイコロがいる」と判定
+            if (dx < 0.5f && dz < 0.5f)
+            {
+                return false; // 移動させない！
+            }
+        }
 
         return true;
     }
 
-	public void Setup(int targetValue, Transform stage, NewMonoBehaviourScript ui)
+    public void Setup(int targetValue, Transform stage, NewMonoBehaviourScript ui)
 	{
 		// JSONの数値に合わせて回転を適用
 		transform.rotation = GetRotationForValue(targetValue);
