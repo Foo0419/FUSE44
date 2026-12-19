@@ -90,8 +90,7 @@ public class DiceBoardManager : MonoBehaviour
         Debug.Log($"[チェック] 最初の数: {allDice.Length} / 消した後の残り: {remainCount}");
         if (remainCount == 1)
         {
-            // 同じ GameManager に付いている Generatemap を取得してリトライ
-            generatemap generator = GetComponent<generatemap>();
+            generatermap generator = GetComponent<generatermap>();
             if (generator != null)
             {
                 generator.ReloadStage();
