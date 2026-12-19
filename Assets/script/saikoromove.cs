@@ -23,11 +23,11 @@ public class saikoromove : MonoBehaviour
         }
         if (Keyboard.current != null && Keyboard.current.upArrowKey.wasPressedThisFrame)
         {
-            transform.position += Vector3.up * 5.0f;
+            transform.position += Vector3.forward * 5.0f;
         }
         if (Keyboard.current != null && Keyboard.current.downArrowKey.wasPressedThisFrame)
         {
-            transform.position += Vector3.down * 5.0f;
+            transform.position += Vector3.back * 5.0f;
         }
 
     }
