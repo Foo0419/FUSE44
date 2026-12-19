@@ -1,0 +1,34 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+public class saikoromove : MonoBehaviour
+{
+    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    void Start()
+    {
+
+    }
+
+    // Update is called once per frame
+    void Update()
+    {
+
+        if (Keyboard.current != null && Keyboard.current.leftArrowKey.wasPressedThisFrame)
+        {
+            transform.position += Vector3.left * 5.0f;
+        }
+        if (Keyboard.current != null && Keyboard.current.rightArrowKey.wasPressedThisFrame)
+        {
+            transform.position += Vector3.right * 5.0f;
+        }
+        if (Keyboard.current != null && Keyboard.current.upArrowKey.wasPressedThisFrame)
+        {
+            transform.position += Vector3.up * 5.0f;
+        }
+        if (Keyboard.current != null && Keyboard.current.downArrowKey.wasPressedThisFrame)
+        {
+            transform.position += Vector3.down * 5.0f;
+        }
+
+    }
+}
