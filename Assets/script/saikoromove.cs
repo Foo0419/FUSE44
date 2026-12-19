@@ -101,16 +101,15 @@ public class saikoromove : MonoBehaviour
     }
     public int GetTopValue()
     {
-        
         Vector3[] dirs = {
-             transform.up,      // 初期状態で上の面(0,0,0)
-            -transform.up,      // 初期状態で下の面(180,0,0)
-             transform.forward, // 初期状態で奥(前)の面(-90,0,0)
-            -transform.forward, // 初期状態で手前(後)の面(90,00)
-             transform.right,   // 初期状態で右の面(0,0,90)
-            -transform.right    // 初期状態で左の面(0,0,-90)
+             transform.up,      // 初期状態で上の面(1)
+            -transform.up,      // 初期状態で下の面(6)
+             transform.forward, // 初期状態で奥(Z+) → 5
+            -transform.forward, // 初期状態で手前(Z-) → 2
+             transform.right,   // 初期状態で右(X+) → 3
+            -transform.right    // 初期状態で左(X-) → 4
         };
-        int[] values = { 1, 6, 5, 2, 3, 4 }; // ↑のdirsと順番を対応させる
+        int[] values = { 1, 6, 5, 2, 3, 4 };
 
         int topValue = 1;
         float maxDot = -1f;
@@ -126,31 +125,37 @@ public class saikoromove : MonoBehaviour
         }
         return topValue;
     }
-
     public Quaternion GetRotationForValue(int targetValue)
     {
         switch (targetValue)
         {
             case 1: return Quaternion.Euler(0, 0, 0);     // 上を向いたまま
             case 6: return Quaternion.Euler(180, 0, 0);   // ひっくり返す
-            case 2: return Quaternion.Euler(-90, 0, 0);   // 前(Z+)を上に起こす
-            case 5: return Quaternion.Euler(90, 0, 0);    // 後(Z-)を上に起こす
+            case 2: return Quaternion.Euler(90, 0, 0);    // 手前(Z-)を上に起こす
+            case 5: return Quaternion.Euler(-90, 0, 0);   // 奥(Z+)を上に起こす
             case 3: return Quaternion.Euler(0, 0, 90);    // 右(X+)を上に起こす
             case 4: return Quaternion.Euler(0, 0, -90);   // 左(X-)を上に起こす
             default: return Quaternion.identity;
         }
     }
+    // 回転の微小なズレを消して90度単位にピタッと揃える
+    void SnapRotationTo90()
+    {
+        Vector3 e = transform.eulerAngles;
+        e.x = Mathf.Round(e.x / 90f) * 90f;
+        e.y = Mathf.Round(e.y / 90f) * 90f;
+        e.z = Mathf.Round(e.z / 90f) * 90f;
+        transform.rotation = Quaternion.Euler(e);
+    }
+
     public void MoveLeft()
     {
         if (!CanMove(Vector3.left)) return;
         transform.position += Vector3.left * moveDistance;
-        transform.Rotate(0, 0, -90, Space.World);
-        if (arrowUI != null)
-        {
-            arrowUI.Hide();
-        }
-        // 出目と角度（オイラー角）をコンソールに表示する例
-        Debug.Log("今の出目: " + GetTopValue() + " / 角度: " + transform.eulerAngles);
+        transform.Rotate(0, 0, 90, Space.World);   // ★ -90 → 90
+        SnapRotationTo90();
+        if (arrowUI != null) arrowUI.Hide();
+        Debug.Log("左移動 / 出目: " + GetTopValue() + " / 角度: " + transform.eulerAngles);
         if (boardManager != null) boardManager.CheckAdjacentAndSum();
     }
 
@@ -158,8 +163,10 @@ public class saikoromove : MonoBehaviour
     {
         if (!CanMove(Vector3.right)) return;
         transform.position += Vector3.right * moveDistance;
-        transform.Rotate(0, 0, 90, Space.World);
+        transform.Rotate(0, 0, -90, Space.World);  // ★ 90 → -90
+        SnapRotationTo90();
         if (arrowUI != null) arrowUI.Hide();
+        Debug.Log("右移動 / 出目: " + GetTopValue() + " / 角度: " + transform.eulerAngles);
         if (boardManager != null) boardManager.CheckAdjacentAndSum();
     }
 
@@ -168,7 +175,9 @@ public class saikoromove : MonoBehaviour
         if (!CanMove(Vector3.forward)) return;
         transform.position += Vector3.forward * moveDistance;
         transform.Rotate(90, 0, 0, Space.World);
+        SnapRotationTo90();
         if (arrowUI != null) arrowUI.Hide();
+        Debug.Log("上移動 / 出目: " + GetTopValue() + " / 角度: " + transform.eulerAngles);
         if (boardManager != null) boardManager.CheckAdjacentAndSum();
     }
 
@@ -177,7 +186,9 @@ public class saikoromove : MonoBehaviour
         if (!CanMove(Vector3.back)) return;
         transform.position += Vector3.back * moveDistance;
         transform.Rotate(-90, 0, 0, Space.World);
+        SnapRotationTo90();
         if (arrowUI != null) arrowUI.Hide();
+        Debug.Log("下移動 / 出目: " + GetTopValue() + " / 角度: " + transform.eulerAngles);
         if (boardManager != null) boardManager.CheckAdjacentAndSum();
     }
 }
