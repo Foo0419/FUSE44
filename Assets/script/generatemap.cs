@@ -113,8 +113,12 @@ public class generatermap : MonoBehaviour
 		// 1つ以上生成されたらクリア判定（監視）をオンにする
 		_isStageActive = _activeDice.Count > 0;
 	}
+    public void ReloadStage()
+    {
 
-	public void ClearMap()
+        LoadMap(_currentMapIndex);
+    }
+    public void ClearMap()
 	{
 		_isStageActive = false;
 		_activeDice.Clear();
