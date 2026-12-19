@@ -1,61 +1,67 @@
-using System.Collections.Generic;
 using UnityEngine;
 using Newtonsoft.Json;
 
-public class MapGenerator : MonoBehaviour
+public class generatemap : MonoBehaviour
 {
-	[System.Serializable]
-	public struct PrefabMapping
-	{
-		public int id;
-		public GameObject prefab;
-	}
+	[Header("JSONファイル（複数登録可能）")]
+	[SerializeField] private TextAsset[] mapJsonFiles;
 
-	[Header("JSONファイル")]
-	[SerializeField] private TextAsset mapJsonFile;
+	[Header("配置するサイコロのプレファブ")]
+	[SerializeField] private saikoromove dicePrefab;
 
-	[Header("数値とプレファブの対応表")]
-	[SerializeField] private List<PrefabMapping> prefabMappings;
+	[Header("生成したサイコロに渡す参照")]
+	[SerializeField] private Transform stageRoot;
+	[SerializeField] private NewMonoBehaviourScript arrowUI;
 
 	[Header("配置設定")]
-	[SerializeField] private float tileSize = 5.0f; // 間隔を5.0に設定
+	[SerializeField] private float tileSize = 5.0f;
 
-	private Dictionary<int, GameObject> _prefabDict;
+	private int _currentMapIndex = 0;
 
 	private void Start()
 	{
-		InitializeDictionary();
-		GenerateMap();
+		LoadMap(0);
 	}
 
-	private void InitializeDictionary()
+	public void LoadMap(int index)
 	{
-		_prefabDict = new Dictionary<int, GameObject>();
-		foreach(var mapping in prefabMappings)
+		if(mapJsonFiles == null || mapJsonFiles.Length == 0)
 		{
-			if(!_prefabDict.ContainsKey(mapping.id) && mapping.prefab != null)
-			{
-				_prefabDict.Add(mapping.id, mapping.prefab);
-			}
-		}
-	}
-
-	public void GenerateMap()
-	{
-		if(mapJsonFile == null)
-		{
-			Debug.LogError("JSONファイルが設定されていません。");
+			Debug.LogError("JSONファイルが1つも設定されていません。");
 			return;
 		}
 
-		int[][] mapData = JsonConvert.DeserializeObject<int[][]>(mapJsonFile.text);
+		if(index < 0 || index >= mapJsonFiles.Length)
+		{
+			Debug.LogWarning($"指定された番号({index})は範囲外です。");
+			return;
+		}
 
-		// 縦（行数）の中心インデックスを計算（5行なら 2.0f）
+		_currentMapIndex = index;
+		GenerateMap(mapJsonFiles[_currentMapIndex]);
+	}
+
+	public void LoadNextMap()
+	{
+		int nextIndex = (_currentMapIndex + 1) % mapJsonFiles.Length;
+		LoadMap(nextIndex);
+	}
+
+	public void GenerateMap(TextAsset targetJson)
+	{
+		if(targetJson == null || dicePrefab == null)
+		{
+			Debug.LogError("JSONファイルまたはプレファブが設定されていません。");
+			return;
+		}
+
+		ClearMap();
+
+		int[][] mapData = JsonConvert.DeserializeObject<int[][]>(targetJson.text);
 		float centerRow = (mapData.Length - 1) / 2.0f;
 
 		for(int row = 0; row < mapData.Length; row++)
 		{
-			// 横（列数）の中心インデックスを計算（5列なら 2.0f）
 			float centerCol = (mapData[row].Length - 1) / 2.0f;
 
 			for(int col = 0; col < mapData[row].Length; col++)
@@ -63,20 +69,22 @@ public class MapGenerator : MonoBehaviour
 				int id = mapData[row][col];
 				if(id == 0) continue;
 
-				if(_prefabDict.TryGetValue(id, out GameObject prefab))
-				{
-					// 中心からのズレに tileSize(5.0f) を掛ける
-					float x = (col - centerCol) * tileSize;
-					float z = -(row - centerRow) * tileSize; // 上の行ほどZがプラス（奥側）になる
+				float x = (col - centerCol) * tileSize;
+				float z = -(row - centerRow) * tileSize;
+				Vector3 spawnPos = new Vector3(x, 1.5f, z);
 
-					Vector3 spawnPos = new Vector3(x, 1.5f, z);
-					Instantiate(prefab, spawnPos, Quaternion.identity, transform);
-				}
-				else
-				{
-					Debug.LogWarning($"ID: {id} に対応するプレファブが登録されていません。");
-				}
+				// サイコロを生成し、回転（出目）と参照をセットする
+				saikoromove spawnedDice = Instantiate(dicePrefab, spawnPos, Quaternion.identity, transform);
+				spawnedDice.Setup(id, stageRoot, arrowUI);
 			}
+		}
+	}
+
+	public void ClearMap()
+	{
+		for(int i = transform.childCount - 1; i >= 0; i--)
+		{
+			Destroy(transform.GetChild(i).gameObject);
 		}
 	}
 }

@@ -56,10 +56,18 @@ public class saikoromove : MonoBehaviour
         return true;
     }
 
+	public void Setup(int targetValue, Transform stage, NewMonoBehaviourScript ui)
+	{
+		// JSONの数値に合わせて回転を適用
+		transform.rotation = GetRotationForValue(targetValue);
 
+		// プレファブにはシーン上のオブジェクトを直接入れられないため、ここで受け取る
+		stageRoot = stage;
+		arrowUI = ui;
+	}
 
-    // サイコロをクリックした時に呼ぶ（Event Trigger の Pointer Click に繋ぐ）
-    public void OnDiceClicked()
+	// サイコロをクリックした時に呼ぶ（Event Trigger の Pointer Click に繋ぐ）
+	public void OnDiceClicked()
     {
         if (arrowUI != null)
         {
