@@ -14,24 +14,140 @@ public class saikoromove : MonoBehaviour
     {
 
 
-       
-        if (Keyboard.current != null && Keyboard.current.upArrowKey.wasPressedThisFrame)
+
+
+
+
+    }
+    public float moveDistance = 5.0f;
+
+  
+    public Transform stageRoot;
+    public NewMonoBehaviourScript arrowUI; // 矢印のCanvasを入れる枠
+    bool CanMove(Vector3 dir)
+    {
+        if (stageRoot == null) return true;
+
+        // Fields の子オブジェクト（全25マス）の座標から、端っこの中心座標を取得する
+        if (stageRoot.childCount == 0) return true;
+
+        Vector3 firstPos = stageRoot.GetChild(0).position;
+        float minX = firstPos.x;
+        float maxX = firstPos.x;
+        float minZ = firstPos.z;
+        float maxZ = firstPos.z;
+
+        for (int i = 1; i < stageRoot.childCount; i++)
         {
-            transform.position += Vector3.forward * 5.0f;
-        }
-        if (Keyboard.current != null && Keyboard.current.downArrowKey.wasPressedThisFrame)
-        {
-            transform.position += Vector3.back * 5.0f;
+            Vector3 p = stageRoot.GetChild(i).position;
+            if (p.x < minX) minX = p.x;
+            if (p.x > maxX) maxX = p.x;
+            if (p.z < minZ) minZ = p.z;
+            if (p.z > maxZ) maxZ = p.z;
         }
 
+        // 移動先の中心座標を計算
+        Vector3 nextPos = transform.position + dir * moveDistance;
+
+        // 小数点の誤差対策として 0.5f だけ余裕を持たせて判定
+        if (nextPos.x < minX - 0.5f || nextPos.x > maxX + 0.5f) return false;
+        if (nextPos.z < minZ - 0.5f || nextPos.z > maxZ + 0.5f) return false;
+
+        return true;
+    }
+
+
+
+    // サイコロをクリックした時に呼ぶ（Event Trigger の Pointer Click に繋ぐ）
+    public void OnDiceClicked()
+    {
+        if (arrowUI != null)
+        {
+            arrowUI.ShowAtDice(
+                transform,
+                CanMove(Vector3.left),
+                CanMove(Vector3.right),
+                CanMove(Vector3.forward),
+                CanMove(Vector3.back)
+            );
+        }
+    }
+    public int GetTopValue()
+    {
+        
+        Vector3[] dirs = {
+             transform.up,      // 初期状態で上の面(0,0,0)
+            -transform.up,      // 初期状態で下の面(180,0,0)
+             transform.forward, // 初期状態で奥(前)の面(-90,0,0)
+            -transform.forward, // 初期状態で手前(後)の面(90,00)
+             transform.right,   // 初期状態で右の面(0,0,90)
+            -transform.right    // 初期状態で左の面(0,0,-90)
+        };
+        int[] values = { 1, 6, 5, 2, 3, 4 }; // ↑のdirsと順番を対応させる
+
+        int topValue = 1;
+        float maxDot = -1f;
+
+        for (int i = 0; i < dirs.Length; i++)
+        {
+            float dot = Vector3.Dot(dirs[i], Vector3.up);
+            if (dot > maxDot)
+            {
+                maxDot = dot;
+                topValue = values[i];
+            }
+        }
+        return topValue;
+    }
+
+    public Quaternion GetRotationForValue(int targetValue)
+    {
+        switch (targetValue)
+        {
+            case 1: return Quaternion.Euler(0, 0, 0);     // 上を向いたまま
+            case 6: return Quaternion.Euler(180, 0, 0);   // ひっくり返す
+            case 2: return Quaternion.Euler(-90, 0, 0);   // 前(Z+)を上に起こす
+            case 5: return Quaternion.Euler(90, 0, 0);    // 後(Z-)を上に起こす
+            case 3: return Quaternion.Euler(0, 0, 90);    // 右(X+)を上に起こす
+            case 4: return Quaternion.Euler(0, 0, -90);   // 左(X-)を上に起こす
+            default: return Quaternion.identity;
+        }
     }
     public void MoveLeft()
     {
-        transform.position += Vector3.left * 5.0f;
+        if (!CanMove(Vector3.left)) return;
+        transform.position += Vector3.left * moveDistance;
+        transform.Rotate(0, 0, -90, Space.World);
+        if (arrowUI != null)
+        {
+            arrowUI.Hide();
+        }
+        // 出目と角度（オイラー角）をコンソールに表示する例
+        Debug.Log("今の出目: " + GetTopValue() + " / 角度: " + transform.eulerAngles);
+
     }
+
     public void Moveright()
     {
-        transform.position += Vector3.right * 5.0f;
+        if (!CanMove(Vector3.right)) return;
+        transform.position += Vector3.right * moveDistance;
+        transform.Rotate(0, 0, 90, Space.World);
+        if (arrowUI != null) arrowUI.Hide();
     }
-    
+
+    public void Moveforward()
+    {
+        if (!CanMove(Vector3.forward)) return;
+        transform.position += Vector3.forward * moveDistance;
+        transform.Rotate(90, 0, 0, Space.World);
+        if (arrowUI != null) arrowUI.Hide();
+    }
+
+    public void Moveback()
+    {
+        if (!CanMove(Vector3.back)) return;
+        transform.position += Vector3.back * moveDistance;
+        transform.Rotate(-90, 0, 0, Space.World);
+        if (arrowUI != null) arrowUI.Hide();
+    }
 }

@@ -2,32 +2,60 @@ using UnityEngine;
 
 public class NewMonoBehaviourScript : MonoBehaviour
 {
-    private Camera m_Camera;
     public Transform targetDice;
-    public float offsetToCamera = 1.2f;
-
+    public Vector3 offset = new Vector3(0f, 1.5f, 0f);
+    public GameObject arrowLeft;
+    public GameObject arrowRight;
+    public GameObject arrowForward;
+    public GameObject arrowBack;
     void Start()
     {
-        m_Camera = Camera.main;
+        // ゲーム開始時は矢印を隠しておく
+        gameObject.SetActive(false);
     }
 
     void LateUpdate()
     {
-        if (m_Camera == null) return;
-
-       
-        Vector3 lookDir = m_Camera.transform.forward;
-        lookDir.y = 0f; 
-        if (lookDir != Vector3.zero)
-        {
-            transform.forward = lookDir;
-        }
-
-       
         if (targetDice != null)
         {
-            Vector3 dirToCamera = (m_Camera.transform.position - targetDice.position).normalized;
-            transform.position = targetDice.position + dirToCamera * offsetToCamera;
+            transform.position = targetDice.position + offset;
         }
+    }
+
+    // クリックされたサイコロに矢印を移動させて表示する
+    public void ShowAtDice(Transform dice, bool canLeft, bool canRight, bool canForward, bool canBack)
+    {
+        targetDice = dice;
+        transform.position = dice.position + offset;
+
+        if (arrowLeft != null) arrowLeft.SetActive(canLeft);
+        if (arrowRight != null) arrowRight.SetActive(canRight);
+        if (arrowForward != null) arrowForward.SetActive(canForward);
+        if (arrowBack != null) arrowBack.SetActive(canBack);
+
+        gameObject.SetActive(true);
+    }
+
+    // 矢印を隠す（移動したあとや何もない所を押した時用）
+    public void Hide()
+    {
+        gameObject.SetActive(false);
+    }
+
+    public void OnClickLeft()
+    {
+        if (targetDice != null) targetDice.GetComponent<saikoromove>()?.MoveLeft();
+    }
+    public void OnClickRight()
+    {
+        if (targetDice != null) targetDice.GetComponent<saikoromove>()?.Moveright();
+    }
+    public void OnClickForward()
+    {
+        if (targetDice != null) targetDice.GetComponent<saikoromove>()?.Moveforward();
+    }
+    public void OnClickBack()
+    {
+        if (targetDice != null) targetDice.GetComponent<saikoromove>()?.Moveback();
     }
 }
