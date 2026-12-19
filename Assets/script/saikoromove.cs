@@ -24,6 +24,8 @@ public class saikoromove : MonoBehaviour
   
     public Transform stageRoot;
     public NewMonoBehaviourScript arrowUI; // 矢印のCanvasを入れる枠
+
+    public DiceBoardManager boardManager;
     bool CanMove(Vector3 dir)
     {
         if (stageRoot == null) return true;
@@ -124,7 +126,7 @@ public class saikoromove : MonoBehaviour
         }
         // 出目と角度（オイラー角）をコンソールに表示する例
         Debug.Log("今の出目: " + GetTopValue() + " / 角度: " + transform.eulerAngles);
-
+        if (boardManager != null) boardManager.CheckAdjacentAndSum();
     }
 
     public void Moveright()
@@ -133,6 +135,7 @@ public class saikoromove : MonoBehaviour
         transform.position += Vector3.right * moveDistance;
         transform.Rotate(0, 0, 90, Space.World);
         if (arrowUI != null) arrowUI.Hide();
+        if (boardManager != null) boardManager.CheckAdjacentAndSum();
     }
 
     public void Moveforward()
@@ -141,6 +144,7 @@ public class saikoromove : MonoBehaviour
         transform.position += Vector3.forward * moveDistance;
         transform.Rotate(90, 0, 0, Space.World);
         if (arrowUI != null) arrowUI.Hide();
+        if (boardManager != null) boardManager.CheckAdjacentAndSum();
     }
 
     public void Moveback()
@@ -149,5 +153,6 @@ public class saikoromove : MonoBehaviour
         transform.position += Vector3.back * moveDistance;
         transform.Rotate(-90, 0, 0, Space.World);
         if (arrowUI != null) arrowUI.Hide();
+        if (boardManager != null) boardManager.CheckAdjacentAndSum();
     }
 }
