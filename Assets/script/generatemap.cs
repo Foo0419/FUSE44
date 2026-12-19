@@ -79,8 +79,12 @@ public class generatemap : MonoBehaviour
 			}
 		}
 	}
+    public void ReloadStage()
+    {
 
-	public void ClearMap()
+        LoadMap(_currentMapIndex);
+    }
+    public void ClearMap()
 	{
 		for(int i = transform.childCount - 1; i >= 0; i--)
 		{

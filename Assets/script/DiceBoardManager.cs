@@ -4,6 +4,8 @@ using UnityEngine;
 public class DiceBoardManager : MonoBehaviour
 {
     public float cellSize = 5.0f;
+    // ① FindObjectsByType の直後に追加
+   
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -22,7 +24,7 @@ public class DiceBoardManager : MonoBehaviour
         // シーン上の生きているサイコロを全部取得
         saikoromove[] allDice = FindObjectsByType<saikoromove>();
         HashSet<saikoromove> visited = new HashSet<saikoromove>();
-
+        int remainCount = allDice.Length;
         foreach (var startDice in allDice)
         {
             if (visited.Contains(startDice)) continue;
@@ -77,11 +79,22 @@ public class DiceBoardManager : MonoBehaviour
                     {
                         Destroy(d.gameObject);
                     }
+                    remainCount -= group.Count;
                 }
                 else if (sum >= 8)
                 {
                     Debug.Log("8以上！オーバー（残ります）");
                 }
+            }
+        }
+        Debug.Log($"[チェック] 最初の数: {allDice.Length} / 消した後の残り: {remainCount}");
+        if (remainCount == 1)
+        {
+            // 同じ GameManager に付いている Generatemap を取得してリトライ
+            generatemap generator = GetComponent<generatemap>();
+            if (generator != null)
+            {
+                generator.ReloadStage();
             }
         }
     }
