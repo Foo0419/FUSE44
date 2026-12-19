@@ -56,8 +56,8 @@ public class saikoromove : MonoBehaviour
             if (nextPos.z < minZ - 0.5f || nextPos.z > maxZ + 0.5f) return false;
         }
 
-        // ② ★追加：移動先に別のサイコロがいないかチェック（当たり判定）
-        saikoromove[] allDice = FindObjectsByType<saikoromove>(FindObjectsSortMode.None);
+        // ② 移動先に別のサイコロがいないかチェック（当たり判定）
+        saikoromove[] allDice = FindObjectsByType<saikoromove>();
         foreach (var other in allDice)
         {
             if (other == this) continue; // 自分自身はスキップ

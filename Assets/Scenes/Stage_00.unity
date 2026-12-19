@@ -2103,6 +2103,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1970037686}
   - component: {fileID: 1970037687}
+  - component: {fileID: 1970037688}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: Untagged
@@ -2143,6 +2144,19 @@ MonoBehaviour:
   stageRoot: {fileID: 1903578376}
   arrowUI: {fileID: 347038816654362126}
   tileSize: 5
+--- !u!114 &1970037688
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1970037685}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 67b76f82458d26740a1b00b4dfbc0193, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DiceBoardManager
+  cellSize: 5
 --- !u!1001 &1988127055
 PrefabInstance:
   m_ObjectHideFlags: 0
